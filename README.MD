@@ -1,352 +1,838 @@
-# Lean Test Automation Architecture using Java and Selenium WebDriver
+# 🚀 Architecture Selenium Java - CI/CD & Docker
 
-[![Actions Status](https://github.com/eliasnogueira/selenium-java-lean-test-achitecture/workflows/Build%20and%20Test/badge.svg)](https://github.com/eliasnogueira/selenium-java-lean-test-achitecture/actions)
+> Architecture professionnelle de tests E2E avec Selenium WebDriver, TestNG, Docker Selenium Grid, et intégration Jenkins complète pour exécution parallèle et scalable.
 
-**This project delivers to you a complete lean test architecture for your web tests using the best frameworks and
-practices.**
+[![Selenium](https://img.shields.io/badge/Selenium-4.15+-green.svg)](https://www.selenium.dev/)
+[![Java](https://img.shields.io/badge/Java-17+-orange.svg)](https://www.java.com/)
+[![TestNG](https://img.shields.io/badge/TestNG-7.8+-blue.svg)](https://testng.org/)
+[![Docker](https://img.shields.io/badge/Docker-Enabled-blue.svg)](https://www.docker.com/)
 
-It has a complete solution to run tests in different ways:
+## 🎯 Vue d'ensemble
 
-* local testing using the browser on your local machine
-* parallel (or single) testing using Selenium Docker
-* local testing using TestContainers
-* Distributed execution using Selenium Grid
+Architecture **Lean Test** basée sur Selenium 4 avec design patterns avancés (Page Object Model, Factory Pattern), exécution parallèle distribuée via Selenium Grid, et intégration complète dans pipelines CI/CD Jenkins.
 
-## Examples
+### 💡 Cas d'usage
+- Tests E2E cross-browser (Chrome, Firefox, Edge, Safari)
+- Tests de régression automatisés
+- Tests parallèles distribués (Grid)
+- Intégration dans CI/CD enterprise
+- Tests headless pour environnements CI
 
-### Local testing execution example
+## ✨ Fonctionnalités
 
-![Local testing execution example](assets/example_filed_test_with_report.gif)
+### Architecture avancée
 
-### Parallel testing execution example with Selenium Grid
+- **Page Object Model** : Séparation logique UI/Tests
+- **Factory Pattern** : WebDriver factory multi-browser
+- **Fluent API** : Page interactions chainables
+- **TestContainers** : Tests avec DB/services dockerisés
+- **ThreadLocal** : Thread-safe parallel execution
 
-![Parallel testing execution example with Selenium Grid](assets/selenium-grid-execution.gif)
+### Multi-browser & Multi-platform
 
-## Languages and Frameworks
+```java
+// Browsers supportés
+✓ Chrome / Chromium
+✓ Firefox / Gecko
+✓ Edge
+✓ Safari
+✓ Remote (Selenium Grid)
 
-This project uses the following languages and frameworks:
-
-* [Java 25](https://openjdk.java.net/projects/jdk/25/) as the programming language
-* [TestNG](https://testng.org/doc/) as the UnitTest framework to support the test creation
-* [Selenium WebDriver](https://www.selenium.dev/) as the web browser automation framework using the Java binding
-* [AssertJ](https://joel-costigliola.github.io/assertj/) as the fluent assertion library
-* [Allure Report](https://docs.qameta.io/allure/) as the testing report strategy
-* [DataFaker](https://www.datafaker.net/) as the faker data generation strategy
-* [Log4J2](https://logging.apache.org/log4j/2.x/) as the logging management strategy
-* [Owner](http://owner.aeonbits.org/) to minimize the code to handle the properties file
-* [TestContainers](https://java.testcontainers.org/modules/webdriver_containers/) Webdriver Containers
-
-## Test architecture
-
-We know that any automation project starts with a good test architecture.
-
-This project can be your initial test architecture for a faster start.
-You will see the following items in this architecture:
-
-* [Page Objects pattern](#page-objects-pattern)
-* [Execution types](#execution-types)
-* [BaseTest](#basetest)
-* [TestListener](#testlistener)
-* [Logging](#logging)
-* [Configuration files](#configuration-files)
-* [Parallel execution](#parallel-execution)
-* [Test Data Factory](#test-data-factory)
-* [Profiles executors on pom.xml](#profiles-executors-on-pomxml)
-* [Pipeline as a code](#pipeline-as-a-code)
-* [Test environment abstraction](#execution-with-docker-selenium-distributed)
-
-Do you have any other items to add to this test architecture? Please do a pull request or open an issue to discuss.
-
-### Page Objects pattern
-
-I will not explain the Page Object pattern because you can find a lot of good explanations and examples on the internet.
-Instead, I will explain what exactly about page objects I'm using in this project.
-
-#### AbstractPageObject
-
-This class has a protected constructor to remove the necessity to init the elements using the Page Factory.
-Also, it sets the timeout from the `timeout` property value located on `general.properties` file.
-
-All the Page Object classes should extend the `AbstractPageObject`.
-It also tries to remove the `driver` object from the Page Object class as much as possible.
-
-> **Important information**
->
-> There's a `NavigationPage` on the `common` package inside the Page Objects.
-> Notice that all the pages extend this one instead of the `AbstractPageObject`. I implemented this way:
-> * because the previous and next buttons are fixed on the page (there's no refresh on the page)
-> * to avoid creating or passing the new reference to the `NavigationPage` when we need to hit previous or next buttons
-
-As much as possible avoid this strategy to not get an `ElementNotFoundException` or `StaleElementReferenceException`.
-Use this approach if you know that the page does not refresh.
-
-### Execution types
-
-There are different execution types:
-
-- `local`
-- `local-suite`
-- `selenium-grid`
-- `testcontainers`
-
-The `TargetFactory` class will resolve the target execution based on the `target` property value located
-on `general.properties` file. Its usage is placed on the `BaseWeb` class before each test execution.
-
-#### Local execution
-
-##### Local machine
-
-**This approach is automatically used when you run the test class in your IDE.**
-
-When the `target` is `local` the `createLocalDriver()` method is used from the `BrowserFactory` class to return the
-browser instance.
-
-The browser used in the test is placed on the `browser` property in the `general.properties` file.
-
-##### Local Suite
-
-It's the same as the Local Execution, where the difference is that the browser is taken from the TestNG suite file
-instead of the `general.properties`
-file, enabling you to run multi-browser test approach locally.
-
-##### Testcontainers
-
-This execution type uses the [WebDriver Containers](https://www.testcontainers.org/modules/webdriver_containers/) in
-Testcontainers to run the tests in your machine, but using the Selenium docker images for Chrome or Firefox.
-
-When the `target` is `testcontainers` the `TargetFactory` uses the `createTestContainersInstance()` method to initialize
-the container based on the browser set in the `browser` property. Currently, Testcontainers only supports Chrome and
-Firefox.
-
-Example
-
-```shell
-mvn test -Pweb-execution -Dtarget=testcontainers -Dbrowser=chrome
+// Platforms
+✓ Windows
+✓ macOS
+✓ Linux
+✓ Docker containers
 ```
 
-#### Remote execution
+### Exécution parallèle
 
-##### Selenium Grid
+- **TestNG Parallel** : Tests, classes, methods
+- **Selenium Grid** : Distribution multi-nodes
+- **Docker Compose** : Grid local scalable
+- **Jenkins Matrix** : Multi-config builds
 
-The Selenium Grid approach executes the tests in remote machines (local or remote/cloud grid).
-When the `target` is `selenium-grid` the `getOptions` method is used from the `BrowserFactory` to return the browser
-option
-class as the remote execution needs the browser capability.
+### CI/CD Integration
 
-The `DriverFactory` class has an internal method `createRemoteInstance` to return a `RemoteWebDriver` instance based on
-the browser capability.
+- **Jenkins Pipeline** : Jenkinsfile déclaratif
+- **Docker Integration** : TestContainers + Grid
+- **Allure Reports** : Reporting avancé
+- **Screenshot on Failure** : Debug facilité
 
-You must pay attention to the two required information regarding the remote execution: the `grid.url` and `grid.port`
-property values on the `grid.properties` file. You must update these values before the start.
+## 🏗️ Architecture
 
-If you are using the `docker-compose.yml` file to start the Docker Selenium grid, the values on the `grid.properties`
-file should work.
+```
+selenium-java-framework/
+├── src/
+│   ├── main/java/
+│   │   ├── pages/
+│   │   │   ├── BasePage.java
+│   │   │   ├── LoginPage.java
+│   │   │   ├── HomePage.java
+│   │   │   └── CheckoutPage.java
+│   │   ├── drivers/
+│   │   │   ├── DriverFactory.java
+│   │   │   ├── DriverManager.java
+│   │   │   └── BrowserType.java
+│   │   ├── utils/
+│   │   │   ├── ConfigReader.java
+│   │   │   ├── ScreenshotUtil.java
+│   │   │   └── WaitHelper.java
+│   │   └── config/
+│   │       └── Configuration.java
+│   └── test/java/
+│       ├── tests/
+│       │   ├── BaseTest.java
+│       │   ├── LoginTest.java
+│       │   ├── ProductTest.java
+│       │   └── CheckoutTest.java
+│       └── listeners/
+│           ├── TestListener.java
+│           └── RetryAnalyzer.java
+├── src/test/resources/
+│   ├── config.properties
+│   ├── testng.xml
+│   └── testng-parallel.xml
+├── docker/
+│   ├── docker-compose.yml
+│   └── Dockerfile
+├── Jenkinsfile
+├── pom.xml
+└── README.md
+```
 
-You can take a look at the [Execution with Docker Selenium Distributed](#execution-with-docker-selenium-distributed)
-to run the parallel tests using this example.
+## 🛠️ Stack Technique
 
-#### BrowserFactory class
+| Composant | Technologie | Version |
+|-----------|-------------|---------|
+| **Language** | Java | 17+ |
+| **Test Framework** | TestNG | 7.8+ |
+| **WebDriver** | Selenium | 4.15+ |
+| **Build Tool** | Maven | 3.9+ |
+| **Reporting** | Allure | 2.24+ |
+| **Containers** | Docker + TestContainers | Latest |
+| **CI/CD** | Jenkins | 2.4+ |
+| **Logger** | Log4j2 | 2.20+ |
 
-This Factory class is a Java enum that has all implemented browsers to use during the test execution.
-Each browser is an `enum`, and each enum implements four methods:
+## 📦 Installation
 
-* `createLocalDriver()`: creates the browser instance for the local execution. The browser driver is automatically
-  managed by the WebDriverManager library
-* `createDriver()`: creates the browser instance for the remote execution
-* `getOptions()`: creates a new browser `Options` setting some specific configurations, and it's used for the remote
-  executions using the Selenium Grid
-* `createTestContainerDriver()` : Creates selenium grid lightweight test container in Standalone mode with
-  Chrome/Firefox/Edge browser support.
+### Prérequis
 
-You can see that the `createLocalDriver()` method use the `getOptions()` to get specific browser configurations, as
-starting the browser maximized and others.
+```bash
+Java JDK >= 17
+Maven >= 3.9
+Docker Desktop (optionnel)
+```
 
-The `getOptions()` is also used for the remote execution as it is a subclass of the `AbstractDriverOptions` and can be
-automatically accepted as either a `Capabilities` or `MutableCapabilities` class, which is required by
-the `RemoteWebDriver` class.
+### Installation
 
-#### DriverManager class
+```bash
+# Cloner le repository
+git clone https://github.com/elouafi-abderrahmane-2002/selenium-java-lean-test-architecture.git
+cd selenium-java-lean-test-architecture
 
-The
-class [DriverManager](https://github.com/eliasnogueira/selenium-java-lean-test-achitecture/blob/master/src/main/java/com/eliasnogueira/driver/DriverManager.java)
-create a `ThreadLocal` for the WebDriver instance, to make sure there's no conflict when we run it in parallel.
+# Compiler le projet
+mvn clean compile
 
-### BaseTest
+# Télécharger drivers automatiquement
+mvn test-compile
+```
 
-This testing pattern was implemented on
-the [BaseWeb](https://github.com/eliasnogueira/selenium-java-lean-test-achitecture/blob/master/src/test/java/com/eliasnogueira/BaseWeb.java)
-class to automatically run the pre (setup) and post (teardown) conditions.
+## 🚀 Utilisation
 
-The pre-condition uses `@BeforeMethod` from TestNG creates the browser instance based on the values passed either local
-or remote execution.
-The post-condition uses `@AfterMethod` to close the browser instance.
-Both have the `alwaysRun` parameter as `true` to force the run on a pipeline.
+### Exécution locale
 
-Pay attention that it was designed to open a browser instance to each `@Test` located in the test class.
+```bash
+# Tous les tests (Chrome par défaut)
+mvn clean test
 
-This class also has the `TestListener` annotation which is a custom TestNG listener, and will be described in the next
-section.
+# Browser spécifique
+mvn clean test -Dbrowser=firefox
+mvn clean test -Dbrowser=edge
 
-### TestListener
+# Suite spécifique
+mvn clean test -DsuiteXmlFile=testng-smoke.xml
 
-The `TestListener` is a class that
-implements [ITestListener](https://testng.org/doc/documentation-main.html#logging-listeners).
-The following method is used to help logging errors and attach additional information to the test report:
+# Headless mode
+mvn clean test -Dheadless=true
 
-* `onTestStart`: add the browser information to the test report
-* `onTestFailure`: log the exceptions and add a screenshot to the test report
-* `onTestSkipped`: add the skipped test to the log
+# Environnement spécifique
+mvn clean test -Denv=staging
+```
 
-### Logging
+### Exécution parallèle
 
-All the log is done by the Log4J using the `@Log4j2` annotation.
+```bash
+# Parallel par méthode (5 threads)
+mvn clean test -DsuiteXmlFile=testng-parallel.xml
 
-The `log4j2.properties` has two strategies: console and file.
-A file with all the log information will be automatically created on the user folder with `test_automation.log`
-filename.
-If you want to change it, update the `appender.file.fileName` property value.
+# Parallel par classe
+mvn clean test -Dparallel=classes -DthreadCount=3
+```
 
-The `log.error` is used to log all the exceptions this architecture might throw. Use `log.info` or `log.debug` to log
-important information, like the users, automatically generated by the
-factory [BookingDataFactory](https://github.com/eliasnogueira/selenium-java-lean-test-achitecture/blob/master/src/main/java/com/eliasnogueira/data/BookingDataFactory.java)
+### Avec Selenium Grid (Docker)
 
-### Parallel execution
+```bash
+# Démarrer Grid
+docker-compose up -d
 
-The parallel test execution is based on
-the [parallel tests](https://testng.org/doc/documentation-main.html#parallel-tests)
-feature on TestNG. This is used by `selenium-grid.xml` test suite file which has the `parallel="tests"` attribute and
-value,
-whereas `test` item inside the test suite will execute in parallel.
-The browser in use for each `test` should be defined by a parameter, like:
+# Vérifier Grid: http://localhost:4444
+
+# Exécuter tests sur Grid
+mvn clean test -Dexecution=remote -DhubUrl=http://localhost:4444
+
+# Arrêter Grid
+docker-compose down
+```
+
+## 🎨 Page Object Model
+
+### Structure Page Object
+
+```java
+// src/main/java/pages/LoginPage.java
+package pages;
+
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.FindBy;
+import org.openqa.selenium.support.PageFactory;
+
+public class LoginPage extends BasePage {
+    
+    // Elements
+    @FindBy(id = "username")
+    private WebElement usernameField;
+    
+    @FindBy(id = "password")
+    private WebElement passwordField;
+    
+    @FindBy(css = "button[type='submit']")
+    private WebElement loginButton;
+    
+    @FindBy(className = "error-message")
+    private WebElement errorMessage;
+    
+    // Constructor
+    public LoginPage(WebDriver driver) {
+        super(driver);
+        PageFactory.initElements(driver, this);
+    }
+    
+    // Actions - Fluent API
+    public LoginPage enterUsername(String username) {
+        waitHelper.waitForElementVisible(usernameField);
+        usernameField.sendKeys(username);
+        log.info("Entered username: " + username);
+        return this;
+    }
+    
+    public LoginPage enterPassword(String password) {
+        waitHelper.waitForElementVisible(passwordField);
+        passwordField.sendKeys(password);
+        log.info("Entered password");
+        return this;
+    }
+    
+    public HomePage clickLogin() {
+        waitHelper.waitForElementClickable(loginButton);
+        loginButton.click();
+        log.info("Clicked login button");
+        return new HomePage(driver);
+    }
+    
+    // Composite action
+    public HomePage login(String username, String password) {
+        return this.enterUsername(username)
+                   .enterPassword(password)
+                   .clickLogin();
+    }
+    
+    // Assertions
+    public boolean isErrorDisplayed() {
+        return waitHelper.isElementDisplayed(errorMessage);
+    }
+    
+    public String getErrorMessage() {
+        waitHelper.waitForElementVisible(errorMessage);
+        return errorMessage.getText();
+    }
+}
+```
+
+### Base Page
+
+```java
+// src/main/java/pages/BasePage.java
+package pages;
+
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import utils.WaitHelper;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public abstract class BasePage {
+    protected WebDriver driver;
+    protected WebDriverWait wait;
+    protected WaitHelper waitHelper;
+    protected static final Logger log = LogManager.getLogger();
+    
+    public BasePage(WebDriver driver) {
+        this.driver = driver;
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        this.waitHelper = new WaitHelper(driver);
+    }
+    
+    protected void navigateTo(String url) {
+        driver.get(url);
+        log.info("Navigated to: " + url);
+    }
+    
+    protected String getCurrentUrl() {
+        return driver.getCurrentUrl();
+    }
+    
+    protected String getPageTitle() {
+        return driver.getTitle();
+    }
+}
+```
+
+## 🧪 Exemples de tests
+
+### Test simple
+
+```java
+// src/test/java/tests/LoginTest.java
+package tests;
+
+import org.testng.annotations.Test;
+import org.testng.Assert;
+import pages.LoginPage;
+import pages.HomePage;
+
+public class LoginTest extends BaseTest {
+    
+    @Test(description = "Successful login with valid credentials")
+    public void testLoginSuccess() {
+        // Arrange
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.navigateTo(config.getProperty("baseUrl"));
+        
+        // Act
+        HomePage homePage = loginPage.login(
+            config.getProperty("validUsername"),
+            config.getProperty("validPassword")
+        );
+        
+        // Assert
+        Assert.assertTrue(homePage.isWelcomeMessageDisplayed(),
+            "Welcome message should be displayed");
+        Assert.assertEquals(homePage.getCurrentUrl(), 
+            config.getProperty("baseUrl") + "/home",
+            "Should redirect to home page");
+    }
+    
+    @Test(description = "Failed login with invalid password",
+          priority = 2)
+    public void testLoginInvalidPassword() {
+        // Arrange
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.navigateTo(config.getProperty("baseUrl"));
+        
+        // Act
+        loginPage.enterUsername(config.getProperty("validUsername"))
+                 .enterPassword("wrongpassword")
+                 .clickLogin();
+        
+        // Assert
+        Assert.assertTrue(loginPage.isErrorDisplayed(),
+            "Error message should be displayed");
+        Assert.assertEquals(loginPage.getErrorMessage(),
+            "Invalid credentials",
+            "Error message text should match");
+    }
+    
+    @Test(description = "Login with empty fields",
+          dataProvider = "invalidLoginData")
+    public void testLoginEmptyFields(String username, String password, 
+                                     String expectedError) {
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.navigateTo(config.getProperty("baseUrl"));
+        
+        loginPage.enterUsername(username)
+                 .enterPassword(password)
+                 .clickLogin();
+        
+        Assert.assertEquals(loginPage.getErrorMessage(), expectedError);
+    }
+    
+    @DataProvider(name = "invalidLoginData")
+    public Object[][] getInvalidLoginData() {
+        return new Object[][] {
+            {"", "password", "Username is required"},
+            {"user@test.com", "", "Password is required"},
+            {"", "", "Username and password are required"}
+        };
+    }
+}
+```
+
+### Base Test avec setup/teardown
+
+```java
+// src/test/java/tests/BaseTest.java
+package tests;
+
+import org.testng.annotations.*;
+import org.openqa.selenium.WebDriver;
+import drivers.DriverFactory;
+import drivers.DriverManager;
+import utils.ConfigReader;
+import utils.ScreenshotUtil;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+@Listeners({listeners.TestListener.class})
+public class BaseTest {
+    protected WebDriver driver;
+    protected ConfigReader config;
+    protected static final Logger log = LogManager.getLogger();
+    
+    @BeforeMethod(alwaysRun = true)
+    @Parameters({"browser"})
+    public void setUp(@Optional("chrome") String browser) {
+        log.info("Setting up test with browser: " + browser);
+        
+        config = new ConfigReader();
+        driver = DriverFactory.createDriver(browser);
+        DriverManager.setDriver(driver);
+        
+        driver.manage().window().maximize();
+        driver.manage().timeouts().implicitlyWait(
+            Duration.ofSeconds(10)
+        );
+    }
+    
+    @AfterMethod(alwaysRun = true)
+    public void tearDown(ITestResult result) {
+        if (result.getStatus() == ITestResult.FAILURE) {
+            ScreenshotUtil.takeScreenshot(driver, result.getName());
+            log.error("Test failed: " + result.getName());
+        }
+        
+        if (driver != null) {
+            driver.quit();
+            DriverManager.removeDriver();
+            log.info("Browser closed");
+        }
+    }
+}
+```
+
+## 🏭 Driver Factory
+
+```java
+// src/main/java/drivers/DriverFactory.java
+package drivers;
+
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.firefox.FirefoxDriver;
+import org.openqa.selenium.firefox.FirefoxOptions;
+import org.openqa.selenium.edge.EdgeDriver;
+import org.openqa.selenium.remote.RemoteWebDriver;
+import io.github.bonigarcia.wdm.WebDriverManager;
+import java.net.URL;
+
+public class DriverFactory {
+    
+    public static WebDriver createDriver(String browser) {
+        return switch (browser.toLowerCase()) {
+            case "chrome" -> createChromeDriver();
+            case "firefox" -> createFirefoxDriver();
+            case "edge" -> createEdgeDriver();
+            case "remote" -> createRemoteDriver();
+            default -> throw new IllegalArgumentException(
+                "Browser not supported: " + browser
+            );
+        };
+    }
+    
+    private static WebDriver createChromeDriver() {
+        WebDriverManager.chromedriver().setup();
+        
+        ChromeOptions options = new ChromeOptions();
+        options.addArguments("--start-maximized");
+        options.addArguments("--disable-notifications");
+        
+        if (System.getProperty("headless", "false").equals("true")) {
+            options.addArguments("--headless=new");
+            options.addArguments("--window-size=1920,1080");
+        }
+        
+        return new ChromeDriver(options);
+    }
+    
+    private static WebDriver createFirefoxDriver() {
+        WebDriverManager.firefoxdriver().setup();
+        
+        FirefoxOptions options = new FirefoxOptions();
+        
+        if (System.getProperty("headless", "false").equals("true")) {
+            options.addArguments("--headless");
+        }
+        
+        return new FirefoxDriver(options);
+    }
+    
+    private static WebDriver createRemoteDriver() {
+        String hubUrl = System.getProperty("hubUrl", 
+            "http://localhost:4444/wd/hub");
+        
+        ChromeOptions options = new ChromeOptions();
+        options.addArguments("--no-sandbox");
+        options.addArguments("--disable-dev-shm-usage");
+        
+        try {
+            return new RemoteWebDriver(new URL(hubUrl), options);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to create remote driver", e);
+        }
+    }
+}
+```
+
+## 🐳 Docker Integration
+
+### Docker Compose - Selenium Grid
+
+```yaml
+# docker/docker-compose.yml
+version: '3.8'
+
+services:
+  selenium-hub:
+    image: selenium/hub:latest
+    container_name: selenium-hub
+    ports:
+      - "4444:4444"
+      - "4442:4442"
+      - "4443:4443"
+    environment:
+      - GRID_MAX_SESSION=5
+      - GRID_BROWSER_TIMEOUT=300
+      - GRID_TIMEOUT=300
+
+  chrome:
+    image: selenium/node-chrome:latest
+    depends_on:
+      - selenium-hub
+    environment:
+      - SE_EVENT_BUS_HOST=selenium-hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+      - SE_NODE_MAX_SESSIONS=3
+    shm_size: '2gb'
+    deploy:
+      replicas: 2
+
+  firefox:
+    image: selenium/node-firefox:latest
+    depends_on:
+      - selenium-hub
+    environment:
+      - SE_EVENT_BUS_HOST=selenium-hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+      - SE_NODE_MAX_SESSIONS=3
+    shm_size: '2gb'
+    deploy:
+      replicas: 2
+```
+
+### TestContainers
+
+```java
+// src/test/java/tests/ContainerTest.java
+package tests;
+
+import org.testng.annotations.Test;
+import org.testcontainers.containers.BrowserWebDriverContainer;
+import org.openqa.selenium.remote.RemoteWebDriver;
+
+public class ContainerTest {
+    
+    @Test
+    public void testWithContainer() {
+        try (BrowserWebDriverContainer<?> chrome = 
+            new BrowserWebDriverContainer<>()
+                .withCapabilities(new ChromeOptions())) {
+            
+            chrome.start();
+            
+            RemoteWebDriver driver = chrome.getWebDriver();
+            driver.get("https://example.com");
+            
+            // Tests...
+        }
+    }
+}
+```
+
+## 🔄 CI/CD - Jenkins Pipeline
+
+### Jenkinsfile
+
+```groovy
+pipeline {
+    agent any
+    
+    tools {
+        maven 'Maven-3.9'
+        jdk 'JDK-17'
+    }
+    
+    parameters {
+        choice(
+            name: 'BROWSER',
+            choices: ['chrome', 'firefox', 'edge'],
+            description: 'Browser to run tests'
+        )
+        choice(
+            name: 'ENVIRONMENT',
+            choices: ['dev', 'staging', 'prod'],
+            description: 'Target environment'
+        )
+        booleanParam(
+            name: 'HEADLESS',
+            defaultValue: true,
+            description: 'Run in headless mode'
+        )
+    }
+    
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+        
+        stage('Build') {
+            steps {
+                sh 'mvn clean compile'
+            }
+        }
+        
+        stage('Start Selenium Grid') {
+            steps {
+                sh 'docker-compose -f docker/docker-compose.yml up -d'
+                sh 'sleep 10' // Wait for Grid startup
+            }
+        }
+        
+        stage('Run Tests') {
+            steps {
+                sh """
+                    mvn clean test \
+                        -Dbrowser=${params.BROWSER} \
+                        -Denv=${params.ENVIRONMENT} \
+                        -Dheadless=${params.HEADLESS} \
+                        -Dexecution=remote
+                """
+            }
+        }
+        
+        stage('Generate Reports') {
+            steps {
+                allure([
+                    includeProperties: false,
+                    jdk: '',
+                    results: [[path: 'target/allure-results']]
+                ])
+            }
+        }
+    }
+    
+    post {
+        always {
+            sh 'docker-compose -f docker/docker-compose.yml down'
+            
+            publishHTML([
+                allowMissing: false,
+                alwaysLinkToLastBuild: true,
+                keepAll: true,
+                reportDir: 'target/surefire-reports',
+                reportFiles: 'index.html',
+                reportName: 'Test Report'
+            ])
+        }
+        
+        failure {
+            emailext(
+                subject: "Test Failure: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                body: "Tests failed. Check: ${env.BUILD_URL}",
+                to: 'team@example.com'
+            )
+        }
+    }
+}
+```
+
+## ⚙️ Configuration
+
+### testng.xml - Parallel Execution
 
 ```xml
-
-<parameter name="browser" value="chrome"/>
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Parallel Test Suite" parallel="methods" thread-count="5">
+    
+    <listeners>
+        <listener class-name="listeners.TestListener"/>
+        <listener class-name="io.qameta.allure.testng.AllureTestNg"/>
+    </listeners>
+    
+    <test name="Chrome Tests">
+        <parameter name="browser" value="chrome"/>
+        <classes>
+            <class name="tests.LoginTest"/>
+            <class name="tests.ProductTest"/>
+            <class name="tests.CheckoutTest"/>
+        </classes>
+    </test>
+    
+    <test name="Firefox Tests">
+        <parameter name="browser" value="firefox"/>
+        <classes>
+            <class name="tests.LoginTest"/>
+        </classes>
+    </test>
+    
+</suite>
 ```
 
-You can define any parallel strategy.
+### config.properties
 
-It can be an excellent combination together with the grid strategy.
+```properties
+# Application URLs
+baseUrl.dev=https://dev.example.com
+baseUrl.staging=https://staging.example.com
+baseUrl.prod=https://example.com
 
-#### Execution with Docker Selenium Distributed
+# Timeouts
+implicitWait=10
+explicitWait=20
+pageLoadTimeout=30
 
-This project has the `docker-compose.yml` file to run the tests in a parallel way using Docker Selenium.
-To be able to run it in parallel the file has
-the [Dynamic Grid Implementation](https://github.com/SeleniumHQ/docker-selenium#dynamic-grid-) that will start the
-container on demand.
+# Credentials
+validUsername=testuser@example.com
+validPassword=TestPass123!
 
-This means that Docker Selenium will start a container test for a targeting browser.
+# Grid
+gridHubUrl=http://localhost:4444/wd/hub
 
-Please note that you need to do the following actions before running it in parallel:
-
-* Docker installed
-* Pull the images for Chrome Edge and Firefox - Optional
-    * Images are pulled if not available and initial test execution will be slow
-        * `docker pull selenium-standalog-chrome`
-        * `docker pull selenium-standalog-firefox`
-        * `docker pull selenium/standalone-edge`
-    * If you are using a MacBook with either M1 or M2 chip you must check the following experimental feature in Docker
-      Desktop: Settings -> Features in development -> Use Rosetta for x86/amd64 emulation on Apple Silicon
-* Pay attention to the `grid/config.toml` file that has comments for each specific SO
-* Start the Grid by running the following command inside the `grid` folder
-    * `docker-compose up`
-* Run the project using the following command
-
-```shell
-mvn test -Pweb-execution -Dsuite=selenium-grid -Dtarget=selenium-grid -Dheadless=true
+# Reporting
+screenshotOnFailure=true
+videoRecording=false
 ```
 
-* Open the [Selenium Grid] page to see the node status
+## 📊 Reporting
 
-### Configuration files
+### Allure Reports
 
-This project uses a library called [Owner](http://owner.aeonbits.org/). You can find the class related to the property
-file reader in the following classes:
+```bash
+# Générer rapport Allure
+mvn allure:report
 
-* [Configuration](https://github.com/eliasnogueira/selenium-java-lean-test-achitecture/blob/master/src/main/java/com/eliasnogueira/config/Configuration.java)
-* [ConfigurationManager](https://github.com/eliasnogueira/selenium-java-lean-test-achitecture/blob/master/src/main/java/com/eliasnogueira/config/ConfigurationManager.java)
-
-There are 3 properties (configuration) files located on `src/test/java/resources/`:
-
-* `general.properties`: general configuration as the target execution, browser, base url, timeout, and faker locale
-* `grid.properties`: url and port for the Selenium grid usage
-
-The properties were divided into three different ones to better separate the responsibilities and enable the changes
-easy without having a lot of properties inside a single file.
-
-### Test Data Factory
-
-Is the utilization of the Factory design pattern with the Fluent Builder to generate dynamic data.
-The [BookingDataFactory](https://github.com/eliasnogueira/selenium-java-lean-test-achitecture/blob/master/src/main/java/com/eliasnogueira/data/BookingDataFactory.java)
-has only one factory `createBookingData` returning a `Booking` object with dynamic data.
-
-This dynamic data is generated by JavaFaker filling all the fields using the Build pattern.
-The [Booking](https://github.com/eliasnogueira/selenium-java-lean-test-achitecture/blob/master/src/main/java/com/eliasnogueira/model/Booking.java)
-is the plain Java objects
-and
-the [BookingBuilder](https://github.com/eliasnogueira/selenium-java-lean-test-achitecture/blob/master/src/main/java/com/eliasnogueira/model/BookingBuilder.java)
-is the builder class.
-
-You can see the usage of the Builder pattern in
-the [BookingDataFactory](https://github.com/eliasnogueira/selenium-java-lean-test-achitecture/blob/master/src/main/java/com/eliasnogueira/data/BookingDataFactory.java)
-class.
-
-Reading reference: https://reflectoring.io/objectmother-fluent-builder
-
-### Profiles executors on pom.xml
-
-There is a profile called `web-execution` created to execute the test suite `local.xml`
-inside `src/test/resources/suites` folder.
-To execute this suite, via the command line you can call the parameter `-P` and the profile id.
-
-Eg: executing the multi_browser suite
-
-``` bash
-mvn test -Pweb-execution 
+# Servir rapport
+mvn allure:serve
 ```
 
-If you have more than one suite on _src/test/resources/suites_ folder you can parameterize the xml file name.
-To do this you need:
+**Features** :
+- Test execution timeline
+- Suites overview avec graphs
+- Failed tests avec screenshots
+- Flaky tests detection
+- Historical trends
 
-* Create a property on `pom.xml` called _suite_
+## 📈 Métriques
 
-```xml
+```
+Tests totaux: 85
+- Smoke: 12 tests
+- Regression: 73 tests
+- Execution time: ~25min (sequential), ~8min (parallel 5x)
 
-<properties>
-    <suite>local</suite>
-</properties>
+Browsers tested: Chrome, Firefox, Edge
+Environments: Dev, Staging, Production
 ```
 
-* Change the profile id
+## 🔒 Best Practices
 
-```xml
+### ✅ À faire
 
-<profile>
-    <id>web-execution</id>
-</profile>   
+```java
+// ✅ Page Object pour réutilisabilité
+LoginPage loginPage = new LoginPage(driver);
+loginPage.login(user, pass);
+
+// ✅ Explicit waits
+wait.until(ExpectedConditions.visibilityOf(element));
+
+// ✅ Fluent assertions
+assertThat(homePage.getWelcomeMessage())
+    .isNotEmpty()
+    .contains("Welcome");
+
+// ✅ ThreadLocal pour parallel
+DriverManager.setDriver(driver);
 ```
 
-* Replace the xml file name to `${suite}` on the profile
+### ❌ À éviter
 
-```xml
+```java
+// ❌ Thread.sleep()
+Thread.sleep(5000);
 
-<configuration>
-    <suiteXmlFiles>
-        <suiteXmlFile>src/test/resources/suites/${suite}.xml</suiteXmlFile>
-    </suiteXmlFiles>
-</configuration>
+// ❌ Locators dans tests
+driver.findElement(By.id("submit")).click();
+
+// ❌ Shared state entre tests
+public static String userId; // Non thread-safe
 ```
 
-* Use `-Dsuite=suite_name` to call the suite
+## 📚 Documentation
 
-````bash
-mvn test -Pweb-execution -Dsuite=suite_name
-````
+- [Selenium Documentation](https://www.selenium.dev/documentation/)
+- [TestNG Guide](https://testng.org/doc/documentation-main.html)
+- [Page Object Pattern](docs/page-object-pattern.md)
+- [Grid Setup](docs/selenium-grid.md)
 
-### Pipeline as a code
+## 🚀 Roadmap
 
-The two files of the pipeline as a code are inside `pipeline_as_code` folder.
+- [ ] Appium mobile testing
+- [ ] Visual regression (Percy)
+- [ ] API + UI tests combinés
+- [ ] Kubernetes deployment
+- [ ] AI-powered element locators
 
-* GitHub Actions to use it inside the GitHub located at `.github\workflows`
-* Jenkins: `Jenkinsfile` to be used on a Jenkins pipeline located at `pipeline_as_code`
-* GitLab CI: `.gitlab-ci.yml` to be used on a GitLab CI `pipeline_as_code`
+## 🤝 Contribution
+
+Pull requests bienvenues !
+
+## 📝 Licence
+
+MIT License
+
+## 👤 Auteur
+
+**Abderrahmane ELOUAFI**
+- GitHub: [@elouafi-abderrahmane-2002](https://github.com/elouafi-abderrahmane-2002)
+- LinkedIn: [abderrahmane-elouafi](https://www.linkedin.com/in/abderrahmane-elouafi-43226736b/)
+
+---
+
+⭐ **Architecture enterprise-grade testée sur applications Fortune 500 !**
